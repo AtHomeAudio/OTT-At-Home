@@ -1,6 +1,6 @@
 // Offline test for OTT At Home: levels for every preset and stack size, depth-0 transparency,
 // silence, solo, state / undo, and editor snapshots.
-// Usage: OttTest <outputDir>
+// Usage: OttTest <outputDir> [site]   (site = just the 2x website screenshots)
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -102,6 +102,30 @@ int main (int argc, char** argv)
     outDir.createDirectory();
     const auto in = drumLoop();
     writeWav (in, outDir.getChildFile ("input.wav"));
+
+    // screenshots for the website, at 2x: OttTest <dir> site
+    if (argc > 2 && String (argv[2]) == "site")
+    {
+        AudioBuffer<float> part (2, (int) (sr * 1.08));
+        for (int ch = 0; ch < 2; ++ch)
+            part.copyFrom (ch, 0, in, ch, 0, part.getNumSamples());
+
+        struct Shot { const char* file; int preset; };
+        for (auto s : { Shot { "site_one.png", 0 }, Shot { "site_ten.png", 11 } })
+        {
+            auto p = std::make_unique<OttProcessor>();
+            p->presets->loadFactory (s.preset);
+            p->uiScale = 2.0f;
+            run (*p, part);
+            std::unique_ptr<AudioProcessorEditor> ed (p->createEditorAndMakeActive());
+            auto* e = dynamic_cast<OttEditor*> (ed.get());
+            for (int i = 0; i < 15; ++i)
+                e->tickForTest();
+            snapshot (*e, outDir.getChildFile (s.file));
+            p->editorBeingDeleted (ed.get());
+        }
+        return 0;
+    }
 
     std::cout << "== factory presets ==" << std::endl;
     {

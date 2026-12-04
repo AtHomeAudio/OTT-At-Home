@@ -45,7 +45,7 @@ public:
     void resized() override {}
     void mouseDown (const juce::MouseEvent&) override { proc.undoManager.beginNewTransaction(); }   // one undo step per click
     void setScale (float s);
-    void tickForTest() { timerCallback(); }
+    void tickForTest() { top->refresh(); timerCallback(); }
 
     static constexpr int baseW = 900, baseH = 560;
 

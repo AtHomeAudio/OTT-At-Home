@@ -113,6 +113,9 @@ public:
         }
     }
 
+    // updates the preset name / undo buttons now instead of on the next timer tick (used by the test tool)
+    void refresh() { timerCallback(); }
+
     // spins the logo a little; call from the editor's animation timer
     void animate (float dt, float level)
     {
