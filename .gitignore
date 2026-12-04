@@ -1,0 +1,14 @@
+# build output (regenerate with cmake)
+build/
+out/
+dist/
+.vs/
+*.log
+
+# python / editor clutter
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
